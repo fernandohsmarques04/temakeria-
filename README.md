@@ -39,7 +39,17 @@ Ocultar uma categoria retira todos os seus produtos da página pública.
 
 ### Instalação no Windows
 
-Instale o Python 3.11 ou mais recente. No PowerShell, dentro do repositório:
+1. Instale o Python 3.11 ou mais recente com o comando `py` habilitado.
+2. Extraia o ZIP. Se estiver mudando de computador, encerre o servidor antigo
+   e copie a pasta `data/` para a pasta extraída antes de iniciar.
+3. Dê dois cliques em `Iniciar-Temakeria.cmd`. Na primeira execução, o
+   iniciador baixa as dependências e pede uma senha para o painel. Se você
+   copiou a pasta `data/`, use a senha que já cadastrou.
+4. O painel abre no navegador. Mantenha a janela do iniciador aberta enquanto
+   o cardápio estiver em uso. Depois de reiniciar o PC, abra o iniciador novamente.
+
+Para instalar manualmente, rode os comandos abaixo no PowerShell, na pasta
+do projeto:
 
 ```powershell
 py -3 -m venv .venv
@@ -75,11 +85,10 @@ enquanto o cardápio estiver em uso.
 2. Libere a porta TCP **8080** no Firewall do Windows para o perfil privado e a
    rede local. Se a rede de visitantes isolar os dispositivos do PC, use o
    endereço público descrito abaixo.
-3. Inicie o servidor com o endereço real do PC. Exemplo para `192.168.1.50`:
-
-   ```powershell
-   .\.venv\Scripts\python.exe -m temakeria serve --menu-url http://192.168.1.50:8080/cardapio
-   ```
+3. Na pasta do projeto, crie um arquivo de texto chamado
+   `endereco-cardapio.txt` e coloque o endereço real do PC na primeira linha.
+   Exemplo para `192.168.1.50`: `http://192.168.1.50:8080/cardapio`.
+   Salve e abra novamente `Iniciar-Temakeria.cmd`.
 
 4. No painel, baixe o QR Code. Escaneie com um celular conectado ao Wi-Fi.
 
@@ -92,11 +101,9 @@ gerenciado nessa conta. Configure o serviço de origem como
 `http://127.0.0.1:8080`. Essa porta serve somente o cardápio, as fotos e a
 página institucional. O painel atende exclusivamente em `127.0.0.1:8081`.
 
-Com o túnel ativo, inicie o servidor com o hostname real:
-
-```powershell
-.\.venv\Scripts\python.exe -m temakeria serve --menu-url https://cardapio.seudominio.com.br
-```
+Com o túnel ativo, salve o endereço HTTPS real em `endereco-cardapio.txt`
+e abra novamente `Iniciar-Temakeria.cmd`. O argumento `serve --menu-url`
+também permite especificar o endereço em uma inicialização pelo terminal.
 
 O painel gera o PNG com a URL completa do cardápio. Para imprimir um único
 QR, teste esse endereço em um celular no Wi-Fi e depois com o Wi-Fi desligado.

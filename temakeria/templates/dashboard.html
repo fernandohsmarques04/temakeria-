@@ -51,7 +51,7 @@
     <a class="button" href="{{ url_for('admin.qr') }}" download="temakeria-cardapio.png">Baixar QR Code</a>
     <a class="address" href="{{ config.MENU_URL }}">{{ config.MENU_URL }}</a>
     {% else %}
-    <p>Inicie o servidor com <code>--menu-url</code> e o endereço que os celulares usarão para abrir o cardápio.</p>
+    <p>Salve o endereço que os celulares usarão em <code>endereco-cardapio.txt</code>, na pasta do projeto, e reinicie o sistema.</p>
     {% endif %}
   </aside>
 </div>
