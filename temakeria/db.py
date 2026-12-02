@@ -1,6 +1,9 @@
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from flask import current_app, g
 
@@ -86,6 +89,25 @@ def initialize(path):
                         ),
                     )
             db.execute("PRAGMA user_version = 1")
+
+
+def backup_database(path, directory):
+    source_uri = f"{path.resolve().as_uri()}?mode=ro"
+    with closing(sqlite3.connect(source_uri, uri=True, timeout=10)) as source:
+        if source.execute("PRAGMA user_version").fetchone()[0] == 0:
+            raise sqlite3.DatabaseError("O banco do cardápio ainda não foi inicializado.")
+        directory.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".backup-", dir=directory) as temporary:
+            snapshot = Path(temporary) / "temakeria.sqlite3"
+            with closing(sqlite3.connect(snapshot)) as destination:
+                source.backup(destination, pages=128)
+                destination.execute("PRAGMA journal_mode = DELETE")
+                if destination.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise sqlite3.DatabaseError("O SQLite encontrou um problema na cópia.")
+
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            output = directory / f"temakeria-{timestamp}-{uuid4().hex[:8]}.sqlite3"
+            return snapshot.replace(output)
 
 
 def get_db():

@@ -1,7 +1,9 @@
 @echo off
 setlocal
+title Temakeria do Igor
 pushd "%~dp0" || goto falha_pasta
 
+if /i "%~1"=="--automatico" goto automatico
 if exist ".venv\Scripts\python.exe" goto dependencias
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))"
 if errorlevel 1 goto falta_python
@@ -21,6 +23,12 @@ if errorlevel 1 goto falha
 if errorlevel 1 goto falha
 popd
 exit /b 0
+
+:automatico
+".venv\Scripts\python.exe" -u -m temakeria serve >> "data\inicio-automatico.log" 2>&1
+set "TEMAKERIA_EXIT=%errorlevel%"
+popd
+exit /b %TEMAKERIA_EXIT%
 
 :falta_python
 echo Instale o Python 3.11 ou mais recente com o comando py habilitado.

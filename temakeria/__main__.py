@@ -2,6 +2,7 @@ import argparse
 import getpass
 import os
 import secrets
+import sqlite3
 import webbrowser
 from contextlib import closing
 from pathlib import Path
@@ -12,7 +13,7 @@ from waitress import create_server
 from werkzeug.security import generate_password_hash
 
 from . import ROOT, create_app
-from .db import connect, initialize
+from .db import backup_database, connect, initialize
 
 
 def menu_address(value):
@@ -64,6 +65,8 @@ def main():
     parser.add_argument("--database", type=Path, default=ROOT / "data" / "temakeria.sqlite3")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init-admin", help="Define ou troca a senha do painel")
+    backup = commands.add_parser("backup", help="Salva uma cópia do catálogo e das fotos")
+    backup.add_argument("--destino", type=Path, default=ROOT / "backups")
     serve = commands.add_parser("serve", help="Inicia o cardápio e o painel")
     serve.add_argument("--public-host", default="0.0.0.0")
     serve.add_argument("--public-port", type=int, default=8080)
@@ -72,6 +75,16 @@ def main():
     serve.add_argument("--setup-admin", action="store_true", help="Pede uma senha na primeira execução")
     serve.add_argument("--open-panel", action="store_true", help="Abre o painel no navegador padrão")
     args = parser.parse_args()
+
+    if args.command == "backup":
+        if not args.database.is_file():
+            parser.error("inicie a Temakeria e configure o painel antes de fazer o backup")
+        try:
+            snapshot = backup_database(args.database, args.destino)
+        except (OSError, sqlite3.Error) as error:
+            parser.exit(1, f"Falha ao gerar o backup: {error}\n")
+        print(f"Backup criado em {snapshot.resolve()}")
+        return
 
     initialize(args.database)
     if args.command == "init-admin":
@@ -93,7 +106,7 @@ def main():
         configure_password(args.database, parser, replace=False)
         credentials = admin_credentials(args.database)
     if credentials is None:
-        parser.error("configure a senha primeiro com python -m temakeria init-admin")
+        parser.error("abra Iniciar-Temakeria.cmd ou configure a senha com python -m temakeria init-admin")
 
     public = create_server(
         create_app(args.database), host=args.public_host, port=args.public_port,

@@ -46,7 +46,7 @@ Ocultar uma categoria retira todos os seus produtos da página pública.
    iniciador baixa as dependências e pede uma senha para o painel. Se você
    copiou a pasta `data/`, use a senha que já cadastrou.
 4. O painel abre no navegador. Mantenha a janela do iniciador aberta enquanto
-   o cardápio estiver em uso. Depois de reiniciar o PC, abra o iniciador novamente.
+   o cardápio estiver em uso.
 
 Para instalar manualmente, rode os comandos abaixo no PowerShell, na pasta
 do projeto:
@@ -71,11 +71,38 @@ galeria. A **Surpresa do Cheff** vem com o valor inicial de **R$ 150,00** já
 divulgado na página institucional. Os demais pratos entram como
 indisponíveis e sem preço. Confira o catálogo no painel antes de imprimir o QR.
 
-O catálogo, as fotos enviadas e a credencial do painel ficam no SQLite em
-`data/temakeria.sqlite3`. As fotos enviadas são redimensionadas e salvas junto
-com os dados do produto. Para fazer backup ou restaurar os dados, encerre o
-servidor e copie toda a pasta `data/`. Mantenha o PC e o servidor ligados
-enquanto o cardápio estiver em uso.
+### Iniciar ao entrar no Windows
+
+Depois de configurar a senha, abra `Ativar-Inicio-Automatico.cmd` na pasta
+definitiva do projeto. Na próxima vez que o Igor entrar na mesma conta do
+Windows, o sistema será iniciado em uma janela minimizada. Para abrir o
+painel, acesse <http://127.0.0.1:8081/admin>. Mensagens da inicialização ficam
+em `data/inicio-automatico.log`.
+
+Para desligar a inicialização automática, pressione Win+R, digite
+`shell:startup` e exclua o atalho **Temakeria**. Se mover a pasta do projeto,
+abra novamente `Ativar-Inicio-Automatico.cmd` no novo local para atualizar o
+atalho. Mantenha o PC ligado durante o atendimento.
+
+### Fazer backup e restaurar
+
+Abra `Fazer-Backup.cmd` para criar uma cópia datada do SQLite na pasta
+`backups/`. O cardápio pode continuar em uso durante a cópia. O arquivo
+inclui categorias, produtos, fotos enviadas, preços, disponibilidade e a
+credencial do painel. Guarde uma cópia em outro disco ou numa pasta privada.
+
+1. Para restaurar, pare o sistema com Ctrl+C na janela **Temakeria do Igor**.
+2. Mova a pasta `data/` atual para dentro de `backups/` e dê a ela um nome
+   como `data-anterior`, para poder voltar atrás.
+3. Crie uma nova pasta `data/`, copie o arquivo de backup escolhido para
+   dentro dela e renomeie a cópia para `temakeria.sqlite3`.
+4. Abra `Iniciar-Temakeria.cmd` e entre com a senha usada quando o backup
+   foi criado.
+
+Ao trocar de computador, você pode restaurar por esse procedimento ou copiar
+a pasta `data/` inteira com o servidor parado. O endereço do QR está no
+arquivo separado `endereco-cardapio.txt`. Se for um IP da rede local, use o
+IP do PC novo.
 
 ### Acesso pelo Wi-Fi
 
